@@ -4,8 +4,10 @@ import { useState } from "react"
 import { Search } from "lucide-react"
 import CustomHeader from "@/components/custom/CustomHeader"
 import { HeroStats } from "../components/HeroStats"
-import { HeroGridCard } from "../components/HeroGridCard"
-import { heroesData } from "@/data/heroes"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { HeroGrid } from "../components/HeroGrid"
+import { CustomPagination } from "@/components/custom/CustomPagination"
+import { CustomBreadCrumbs } from "@/components/custom/CustomBreadCrumbs"
 
 
 interface Hero {
@@ -83,6 +85,9 @@ const initialHeroes: Hero[] = [
 ]
 
 export default function HomePage() {
+
+  const [activeTab, setActiveTab] = useState<'all' | 'favorites' | 'heroes' | 'villains'>('all');
+
   const [heroes] = useState<Hero[]>(initialHeroes)
   const [searchTerm] = useState("")
 
@@ -101,6 +106,8 @@ export default function HomePage() {
         {/* Header */}
         <CustomHeader title="Universo de SuperHeroes" />
 
+        <CustomBreadCrumbs />
+
         {/* Stats Dashboard */}
         <HeroStats />
 
@@ -111,14 +118,59 @@ export default function HomePage() {
           </p>
         </div>
 
+        {/* Tabs */}
+        <Tabs value={activeTab} className="mb-8">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="all" onClick={() => setActiveTab('all')}>
+              All Characters (16)
+            </TabsTrigger>
+            <TabsTrigger
+              value="favorites"
+              className="flex items-center gap-2"
+              onClick={() => setActiveTab('favorites')}
+            >
+              Favorites (3)
+            </TabsTrigger>
+            <TabsTrigger value="heroes" onClick={() => setActiveTab('heroes')}>
+              Heroes (12)
+            </TabsTrigger>
+            <TabsTrigger
+              value="villains"
+              onClick={() => setActiveTab('villains')}
+            >
+              Villains (2)
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="all">
+            {/* Mostrar todos los personajes */}
+            <HeroGrid />
+          </TabsContent>
+          <TabsContent value="favorites">
+            {/* Mostrar todos los personajes favoritos */}
+            <h1>Favoritos!!!</h1>
+            <HeroGrid />
+          </TabsContent>
+          <TabsContent value="heroes">
+            {/* Mostrar todos los héroes */}
+            <h1>Héroes</h1>
+            <HeroGrid />
+          </TabsContent>
+          <TabsContent value="villains">
+            {/* Mostrar todos los Villanos */}
+            <h1>Villanos</h1>
+            <HeroGrid />
+          </TabsContent>
+        </Tabs>
+
+        <CustomPagination totalPages={8} />
+
         {/* Hero Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+        {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
           {heroesData.map((hero) => (
-            <HeroGridCard hero={hero} />
+            
           ))}
-        </div>
-
-
+        </div> */}
 
         {/* No Results */}
         {filteredHeroes.length === 0 && (
