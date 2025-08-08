@@ -8,6 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { HeroGrid } from "../components/HeroGrid"
 import { CustomPagination } from "@/components/custom/CustomPagination"
 import { CustomBreadCrumbs } from "@/components/custom/CustomBreadCrumbs"
+import { useQuery } from "@tanstack/react-query"
+import { getHeroesByPageAction } from "../actions/get-heroes-by-page.action"
 
 
 interface Hero {
@@ -87,6 +89,13 @@ const initialHeroes: Hero[] = [
 export default function HomePage() {
 
   const [activeTab, setActiveTab] = useState<'all' | 'favorites' | 'heroes' | 'villains'>('all');
+
+  const { data } = useQuery({
+    queryKey: ["heroes"],
+    queryFn: getHeroesByPageAction,
+    staleTime: 1000 * 60 * 5, // 5 minutos donde la info se mantiene "fresca", no se vuelve a hacer un fetching
+    retry: false
+  })
 
   const [heroes] = useState<Hero[]>(initialHeroes)
   const [searchTerm] = useState("")
