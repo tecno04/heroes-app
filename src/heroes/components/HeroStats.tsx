@@ -1,9 +1,16 @@
 import { Heart, Trophy, Users, Zap } from "lucide-react"
 import HeroStatCard from "./HeroStatCard"
 import { Badge } from "@/components/ui/badge"
+import { NotFoundData } from "../not-found/NotFound"
+import { useSummary } from "../hooks/useSummary"
 
 
 export const HeroStats = () => {
+
+    const { summary } = useSummary();
+
+    if (!summary) return <NotFoundData />
+
     return (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 p-4">
 
@@ -11,10 +18,10 @@ export const HeroStats = () => {
                 <div className="text-2xl font-bold">25</div>
                 <div className="flex gap-1 mt-2">
                     <Badge variant="secondary" className="text-xs">
-                        25 Heroes
+                        {summary?.totalHeroes} Heroes
                     </Badge>
                     <Badge variant="destructive" className="text-xs">
-                        3 Villains
+                        {summary?.villainCount} Villains
                     </Badge>
                 </div>
             </HeroStatCard>
@@ -33,13 +40,13 @@ export const HeroStats = () => {
                 title="Fuerte"
                 icon={<Zap className='h-4 w-4 text-muted-foreground' />}
             >
-                <div className="text-lg font-bold">Superman</div>
-                <p className="text-xs text-muted-forstatseground">Strength: 10/10</p>
+                <div className="text-lg font-bold">{summary.strongestHero.alias}</div>
+                <p className="text-xs text-muted-forstatseground">Strength: {summary.strongestHero.strength}/10</p>
             </HeroStatCard>
 
             <HeroStatCard title="Inteligente" icon={<Trophy className="h-4 w-4 text-muted-foreground" />}>
-                <div className="text-lg font-bold">Batman</div>
-                <p className="text-xs text-muted-foreground">Intelligence: 7/10</p>
+                <div className="text-lg font-bold">{summary.smartestHero.alias}</div>
+                <p className="text-xs text-muted-foreground">Intelligence: {summary.smartestHero.intelligence}/10</p>
             </HeroStatCard>
 
         </div>

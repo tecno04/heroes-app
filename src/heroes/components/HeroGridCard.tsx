@@ -37,7 +37,7 @@ export const HeroGridCard = ({ heroe } : HProps) => {
             variant="secondary"
             className="text-xs bg-white/90 text-gray-700"
           >
-            { heroe.status ? "Activo" : "En Deceso" }
+            { heroe.status === "Active" ? "Activo" : "En Deceso" }
           </Badge>
         </div>
 

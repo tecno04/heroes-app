@@ -5,37 +5,31 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { HeroGrid } from "../components/HeroGrid"
 import { CustomPagination } from "@/components/custom/CustomPagination"
 import { CustomBreadCrumbs } from "@/components/custom/CustomBreadCrumbs"
-import { useQuery } from "@tanstack/react-query"
-import { getHeroesByPageAction } from "../actions/get-heroes-by-page.action"
 import { NotFoundData } from "../not-found/NotFound"
 import { useSearchParams } from "react-router"
 import { useMemo } from "react"
+import { useSummary } from "../hooks/useSummary"
+import { usePaginatedHero } from "../hooks/usePaginatedHero"
 
 export default function HomePage() {
 
   const [searchParams, setSearchParams] = useSearchParams()
 
   const activeTab = searchParams.get('tab') || "tab";
+  const page = searchParams.get('page') || "1";
+  const limit = searchParams.get('limit') || "6";
+  const category = searchParams.get('category') || "all";
 
   const selectTab = useMemo(() => {
     const validTab = ['all', 'favorites', 'villains', 'heroes'];
     return validTab.includes(activeTab) ? activeTab : 'all';
   }, [activeTab])
 
-  const { data:heroesData } = useQuery({
-    queryKey: ["heroes"],                     // LLave para mantener el caché, donde ademas, podemos poner si se actualiza en base a alguna variable
-    queryFn: getHeroesByPageAction,           // Fn que va a llamar para traer los datos
-    staleTime: 1000 * 60 * 5,                 // 5 minutos donde la info se mantiene "fresca", no se vuelve a hacer un fetching
-    retry: false                              // establecemos que NO re-intente en caso de fallo
-  })
+  const { data: heroesData } = usePaginatedHero(+page, +limit, category);
 
-  const TotalHeros = (type: string) => {
-    const total_heros = heroesData?.heroes.map((hero) => hero.category === type);
-    return total_heros?.length || 0;
-    
-  }
+  const { summary } = useSummary();
 
-  if(!heroesData) return <NotFoundData />
+  if (!heroesData) return <NotFoundData />
 
   return (
     <>
@@ -52,7 +46,7 @@ export default function HomePage() {
         {/* Results Count */}
         <div className="mb-6">
           <p className="text-gray-600">
-            Showing {heroesData?.heroes.length} of {heroesData.total} heroes
+            Showing {heroesData.heroes.length} of {heroesData.total} heroes
           </p>
         </div>
 
@@ -63,7 +57,7 @@ export default function HomePage() {
               prev.set('tab', 'all')
               return prev;
             })}>
-              All Characters ({ heroesData.total || 0 })
+              All Characters ({heroesData.total || 0})
             </TabsTrigger>
             <TabsTrigger
               value="favorites"
@@ -77,24 +71,28 @@ export default function HomePage() {
             </TabsTrigger>
             <TabsTrigger value="heroes" onClick={() => setSearchParams((prev) => {
               prev.set('tab', 'heroes')
+              prev.set('category', 'hero')
+              prev.set('page', '1');
               return prev;
             })}>
-              Heroes ({ TotalHeros("Hero") })
+              Heroes ({summary?.totalHeroes || "NAN"})
             </TabsTrigger>
             <TabsTrigger
               value="villains"
               onClick={() => setSearchParams((prev) => {
                 prev.set('tab', 'villains')
+                prev.set('category', 'villain')
+                prev.set('page', '1');
                 return prev;
               })}
             >
-              Villains ({ TotalHeros("Villain") })
+              Villains ({summary?.villainCount || "NAN"})
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="all">
             {/* Mostrar todos los personajes */}
-            <HeroGrid hero={heroesData?.heroes} />
+            <HeroGrid hero={heroesData.heroes} />
           </TabsContent>
           <TabsContent value="favorites">
             {/* Mostrar todos los personajes favoritos */}
@@ -104,16 +102,16 @@ export default function HomePage() {
           <TabsContent value="heroes">
             {/* Mostrar todos los héroes */}
             <h1>Héroes</h1>
-            {/* <HeroGrid /> */}
+            <HeroGrid hero={heroesData.heroes} />
           </TabsContent>
           <TabsContent value="villains">
             {/* Mostrar todos los Villanos */}
             <h1>Villanos</h1>
-            {/* <HeroGrid /> */}
+            <HeroGrid hero={heroesData.heroes} />
           </TabsContent>
         </Tabs>
 
-        <CustomPagination totalPages={heroesData.total} />
+        <CustomPagination totalPages={heroesData.pages} />
 
         {/* No Results */}
         {heroesData.heroes.length === 0 && (
