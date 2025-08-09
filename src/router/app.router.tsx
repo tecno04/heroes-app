@@ -2,7 +2,7 @@ import AdminLayout from "@/admin/layout/AdminLayout";
 import HomePage from "@/heroes/home/HomePage";
 import HeroesLayout from "@/heroes/layout/HeroesLayout";
 import { lazy } from "react";
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 
 const SearchPage = lazy(() => import("@/heroes/search/SearchPage"));
 const AdminPage = lazy(() => import("@/admin/pages/AdminPages"));
@@ -25,6 +25,10 @@ export const AppRouter = createBrowserRouter([
                 path: 'search',
                 element: <SearchPage />
             },
+            {
+                path: '*',
+                element: <Navigate to={'/'} />
+            }
         ]
     },
     {

@@ -1,0 +1,1 @@
+export const BASE_URL_BASIC="http://localhost:3000";
