@@ -7,13 +7,15 @@ import { CustomPagination } from "@/components/custom/CustomPagination"
 import { CustomBreadCrumbs } from "@/components/custom/CustomBreadCrumbs"
 import { NotFoundData } from "../not-found/NotFound"
 import { useSearchParams } from "react-router"
-import { useMemo } from "react"
+import { use, useMemo } from "react"
 import { useSummary } from "../hooks/useSummary"
 import { usePaginatedHero } from "../hooks/usePaginatedHero"
+import { FavoriteHeroContext } from "../context/FavoriteHeroContext"
 
 export default function HomePage() {
 
   const [searchParams, setSearchParams] = useSearchParams()
+  const { favoriteCount, favorites } = use(FavoriteHeroContext)
 
   const activeTab = searchParams.get('tab') || "tab";
   const page = searchParams.get('page') || "1";
@@ -67,7 +69,7 @@ export default function HomePage() {
                 return prev;
               })}
             >
-              Favorites (3)
+              Favorites ({ favoriteCount })
             </TabsTrigger>
             <TabsTrigger value="heroes" onClick={() => setSearchParams((prev) => {
               prev.set('tab', 'heroes')
@@ -96,8 +98,8 @@ export default function HomePage() {
           </TabsContent>
           <TabsContent value="favorites">
             {/* Mostrar todos los personajes favoritos */}
-            <h1>Favoritos!!!</h1>
-            {/* <HeroGrid /> */}
+            <h1>Favoritos</h1>
+            <HeroGrid hero={favorites} />
           </TabsContent>
           <TabsContent value="heroes">
             {/* Mostrar todos los héroes */}
@@ -111,7 +113,7 @@ export default function HomePage() {
           </TabsContent>
         </Tabs>
 
-        <CustomPagination totalPages={heroesData.pages} />
+        { selectTab !== 'favorites' && <CustomPagination totalPages={heroesData.pages} /> }
 
         {/* No Results */}
         {heroesData.heroes.length === 0 && (

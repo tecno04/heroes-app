@@ -7,12 +7,16 @@ import { Progress } from '@/components/ui/progress';
 import type { Hero } from '@/interfaces/heroes.response.interface';
 import { BASE_URL_BASIC } from '@/constants/constants.app';
 import { useNavigate } from 'react-router';
+import { use } from 'react';
+import { FavoriteHeroContext } from '../context/FavoriteHeroContext';
 
 interface HProps {
   heroe: Hero
 }
 
 export const HeroGridCard = ({ heroe } : HProps) => {
+
+  const { isFav, toggleFav } = use(FavoriteHeroContext)
 
   const navigate = useNavigate()
 
@@ -50,9 +54,10 @@ export const HeroGridCard = ({ heroe } : HProps) => {
         <Button
           size="sm"
           variant="ghost"
-          className="absolute bottom-3 right-3 bg-white/90 hover:bg-white"
+          className="absolute bottom-3 right-3 bg-white/90 hover:bg-white cursor-pointer"
+          onClick={ () => toggleFav(heroe)}
         >
-          <Heart className="h-4 w-4 fill-red-500 text-red-500" />
+          <Heart className={`h-4 w-4 ${isFav(heroe) ? "fill-red-500 text-red-500" : "text-gray-500" }` } />
         </Button>
 
         {/* View details button */}

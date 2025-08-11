@@ -7,7 +7,7 @@ interface Props {
 
 export const HeroGrid = ({ hero } : Props ) => {
 
-  if(!hero) return "<h1>No se encontraron resultados</h1>";
+  if(!hero) return;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">

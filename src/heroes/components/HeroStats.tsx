@@ -3,11 +3,14 @@ import HeroStatCard from "./HeroStatCard"
 import { Badge } from "@/components/ui/badge"
 import { NotFoundData } from "../not-found/NotFound"
 import { useSummary } from "../hooks/useSummary"
+import { use } from "react"
+import { FavoriteHeroContext } from "../context/FavoriteHeroContext"
 
 
 export const HeroStats = () => {
 
     const { summary } = useSummary();
+    const { favoriteCount } = use(FavoriteHeroContext)
 
     if (!summary) return <NotFoundData />
 
@@ -30,9 +33,9 @@ export const HeroStats = () => {
                 title="Favoritos"
                 icon={<Heart className="h-4 w-4 text-muted-foreground" />}
             >
-                <div className="text-2xl font-bold text-red-600">3</div>
+                <div className="text-2xl font-bold text-red-600">{ favoriteCount }</div>
                 <p className="text-xs text-muted-foreground">
-                    18.8% of total
+                    { (favoriteCount / summary.totalHeroes) * 100 }% of total
                 </p>
             </HeroStatCard>
 
